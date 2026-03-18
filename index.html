@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Sohaib — Workout App</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#050505">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Workout">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050505;
+  --surface: #0f0f0f;
+  --surface2: #161616;
+  --border: #1f1f1f;
+  --accent: #c8ff00;
+  --accent-dim: rgba(200,255,0,0.08);
+  --orange: #ff6b00;
+  --orange-dim: rgba(255,107,0,0.08);
+  --blue: #00aaff;
+  --text: #efefef;
+  --muted: #555;
+  --muted2: #333;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Tajawal', sans-serif;
+  min-height: 100vh;
+  max-width: 430px;
+  margin: 0 auto;
+  padding-bottom: 90px;
+}
+
+/* ── NAV ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  background: #0f0f0fe8;
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 100;
+  padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+}
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  transition: color 0.2s;
+}
+.nav-btn .icon { font-size: 20px; }
+.nav-btn.active { color: var(--accent); }
+
+/* ── PAGES ── */
+.page { display: none; padding: 0 16px; }
+.page.active { display: block; }
+
+/* ── HEADER ── */
+.page-header {
+  padding: 20px 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.page-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.page-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ── HOME ── */
+.home-hero {
+  background: linear-gradient(135deg, #0f1a00 0%, #0a0a0a 60%);
+  border: 1px solid #2a3a00;
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.home-hero::after {
+  content: '';
+  position: absolute;
+  top: -40px; left: -40px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(200,255,0,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.home-greeting { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.home-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 40px;
+  line-height: 1;
+  background: linear-gradient(135deg, #fff 30%, var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.home-phase {
+  display: inline-block;
+  margin-top: 10px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(200,255,0,0.2);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  letter-spacing: 1px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+}
+.stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 30px;
+  color: var(--accent);
+  line-height: 1;
+}
+.stat-label { font-size: 10px; color: var(--muted); margin-top: 3px; font-weight: 700; }
+
+.today-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 12px;
+}
+.today-label {
+  font-size: 11px; color: var(--muted); font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px;
+}
+.today-type {
+  font-size: 20px; font-weight: 900; margin-bottom: 6px;
+}
+.today-exercises { font-size: 13px; color: #888; line-height: 1.8; }
+
+.start-btn {
+  width: 100%;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  margin-bottom: 12px;
+  transition: transform 0.1s, opacity 0.2s;
+}
+.start-btn:active { transform: scale(0.97); opacity: 0.9; }
+.start-btn.rest {
+  background: var(--surface2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+/* ── WORKOUT SESSION ── */
+.session-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 200;
+  overflow-y: auto;
+  padding: 20px 16px 100px;
+  max-width: 430px;
+  margin: 0 auto;
+}
+.session-overlay.active { display: block; }
+
+.session-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.session-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: var(--accent);
+}
+.close-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── TIMER ── */
+.timer-ring {
+  text-align: center;
+  margin: 10px 0 20px;
+}
+.timer-circle {
+  position: relative;
+  display: inline-block;
+  width: 130px; height: 130px;
+}
+.timer-svg { transform: rotate(-90deg); }
+.timer-track { fill: none; stroke: var(--surface2); stroke-width: 8; }
+.timer-fill { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.timer-text {
+  position: absolute;
+  inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.timer-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 38px;
+  line-height: 1;
+  color: var(--text);
+}
+.timer-label { font-size: 10px; color: var(--muted); font-weight: 700; }
+
+.timer-controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; }
+.t-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+.t-btn.primary { background: var(--accent); color: #000; border-color: var(--accent); }
+
+/* ── EXERCISE CARD ── */
+.ex-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 10px;
+  transition: border-color 0.2s;
+}
+.ex-card.done { border-color: var(--accent); background: var(--accent-dim); }
+.ex-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.ex-card-name { font-size: 16px; font-weight: 900; }
+.ex-card-target {
+  font-size: 12px; font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-dim);
+  padding: 3px 10px;
+  border-radius: 10px;
+}
+.ex-card-note { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.6; }
+
+.sets-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.set-dot {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: var(--muted);
+  transition: all 0.15s;
+}
+.set-dot.done {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #000;
+}
+
+.finish-session-btn {
+  width: 100%;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  margin-top: 16px;
+}
+
+/* ── PLAN PAGE ── */
+.phase-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.phase-pill-left { display: flex; align-items: center; gap: 12px; }
+.phase-icon { font-size: 24px; }
+.phase-name { font-size: 15px; font-weight: 700; }
+.phase-weeks { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.phase-badge2 {
+  font-size: 10px; font-weight: 700; padding: 3px 10px;
+  border-radius: 10px; letter-spacing: 1px;
+}
+.badge-active { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(200,255,0,0.3); }
+.badge-upcoming { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+.day-plan-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.day-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  color: var(--accent);
+  min-width: 28px;
+  line-height: 1;
+}
+.day-plan-info {}
+.day-plan-name { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.day-plan-exs { font-size: 12px; color: var(--muted); line-height: 1.7; }
+
+/* ── TRACKER PAGE ── */
+.streak-hero {
+  background: linear-gradient(135deg, #0f1a00, #0a0a0a);
+  border: 1px solid #2a3a00;
+  border-radius: 20px;
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.streak-big {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 80px;
+  color: var(--accent);
+  line-height: 1;
+}
+.streak-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.w-day {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: var(--muted);
+  font-weight: 700;
+  transition: all 0.15s;
+  user-select: none;
+}
+.w-day .w-icon { font-size: 16px; margin-bottom: 2px; }
+.w-day.done { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.w-day.today { border-color: rgba(200,255,0,0.4); }
+
+.history-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.history-week-label {
+  font-size: 11px; color: var(--muted); font-weight: 700;
+  letter-spacing: 1px; margin-bottom: 10px;
+}
+.history-bar {
+  height: 6px; background: var(--surface2); border-radius: 6px; overflow: hidden; margin-bottom: 6px;
+}
+.history-fill { height: 100%; background: var(--accent); border-radius: 6px; transition: width 0.6s ease; }
+.history-count { font-size: 12px; color: var(--muted); }
+
+/* ── TIPS PAGE ── */
+.tip-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.tip-icon { font-size: 24px; min-width: 30px; margin-top: 2px; }
+.tip-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.tip-body { font-size: 13px; color: #888; line-height: 1.7; }
+
+/* ── UTILS ── */
+.section-label {
+  font-size: 10px; color: var(--muted); font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  margin: 16px 0 10px;
+}
+
+.rest-badge {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.page.active { animation: fadeIn 0.2s ease; }
+</style>
+</head>
+<body>
+
+<!-- ══ HOME PAGE ══ -->
+<div id="page-home" class="page active">
+  <div class="page-header">
+    <div>
+      <div class="page-title">HOME</div>
+      <div class="page-sub" id="todayDate"></div>
+    </div>
+    <div style="font-size:28px">💪</div>
+  </div>
+
+  <div class="home-hero">
+    <div class="home-greeting">أهلاً،</div>
+    <div class="home-name">SOHAIB</div>
+    <div class="home-phase" id="currentPhaseLabel">🟢 المرحلة الأولى — إعادة التأسيس</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-num" id="statStreak">0</div>
+      <div class="stat-label">🔥 سلسلة</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statWeek">0</div>
+      <div class="stat-label">📅 هذا الأسبوع</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statTotal">0</div>
+      <div class="stat-label">✅ إجمالي</div>
+    </div>
+  </div>
+
+  <div class="today-card">
+    <div class="today-label">تمرين اليوم</div>
+    <div class="today-type" id="todayType">—</div>
+    <div class="today-exercises" id="todayExercises">—</div>
+  </div>
+
+  <button class="start-btn" id="startBtn" onclick="startWorkout()">ابدأ التمرين ⚡</button>
+</div>
+
+<!-- ══ PLAN PAGE ══ -->
+<div id="page-plan" class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-title">PLAN</div>
+      <div class="page-sub">الخطة الكاملة</div>
+    </div>
+  </div>
+
+  <div class="section-label">المراحل</div>
+  <div class="phase-pill">
+    <div class="phase-pill-left">
+      <div class="phase-icon">🟢</div>
+      <div>
+        <div class="phase-name">إعادة التأسيس</div>
+        <div class="phase-weeks">الأسابيع 1–4</div>
+      </div>
+    </div>
+    <div class="phase-badge2 badge-active">الحالية</div>
+  </div>
+  <div class="phase-pill">
+    <div class="phase-pill-left">
+      <div class="phase-icon">🟠</div>
+      <div>
+        <div class="phase-name">بناء القوة</div>
+        <div class="phase-weeks">الأسابيع 5–8</div>
+      </div>
+    </div>
+    <div class="phase-badge2 badge-upcoming">قادمة</div>
+  </div>
+  <div class="phase-pill">
+    <div class="phase-pill-left">
+      <div class="phase-icon">🔵</div>
+      <div>
+        <div class="phase-name">الجيم</div>
+        <div class="phase-weeks">الشهر 2–3</div>
+      </div>
+    </div>
+    <div class="phase-badge2 badge-upcoming">قادمة</div>
+  </div>
+
+  <div class="section-label">جدول الأسبوع</div>
+  <div id="weekPlanList"></div>
+</div>
+
+<!-- ══ TRACKER PAGE ══ -->
+<div id="page-tracker" class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-title">TRACKER</div>
+      <div class="page-sub">تتبع تقدمك</div>
+    </div>
+  </div>
+
+  <div class="streak-hero">
+    <div class="streak-big" id="streakBig">0</div>
+    <div class="streak-sub">🔥 أيام متواصلة</div>
+  </div>
+
+  <div class="section-label">هذا الأسبوع</div>
+  <div class="week-days" id="weekDaysGrid"></div>
+
+  <div class="section-label">السجل</div>
+  <div id="historyList"></div>
+
+  <div style="text-align:center; margin-top:20px;">
+    <button onclick="resetAll()" style="background:none;border:1px solid #222;color:#444;padding:10px 20px;border-radius:10px;cursor:pointer;font-family:'Tajawal',sans-serif;font-size:13px;">🔄 إعادة ضبط</button>
+  </div>
+</div>
+
+<!-- ══ TIPS PAGE ══ -->
+<div id="page-tips" class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-title">TIPS</div>
+      <div class="page-sub">نصائح وتغذية</div>
+    </div>
+  </div>
+
+  <div class="section-label">قواعد الـ Glow Up</div>
+  <div class="tip-card"><div class="tip-icon">😴</div><div><div class="tip-title">النوم = أهم تمرين</div><div class="tip-body">العضل ينبني أثناء النوم. 7–8 ساعات كحد أدنى.</div></div></div>
+  <div class="tip-card"><div class="tip-icon">🍗</div><div><div class="tip-title">الأكل أولاً</div><div class="tip-body">إنت نحيف = الكالوريز أهم من التمرين. هدف 2800 سعرة يومياً.</div></div></div>
+  <div class="tip-card"><div class="tip-icon">🎯</div><div><div class="tip-title">الفورم قبل الحجم</div><div class="tip-body">حركة خاطئة = إصابة = وقفة. تمرين صح بشكل ثابت أفضل بكثير.</div></div></div>
+  <div class="tip-card"><div class="tip-icon">🦴</div><div><div class="tip-title">تنبيه الكتف ⚠️</div><div class="tip-body">أي ألم في منطقة الترقوة = أوقف فوراً. لا تكمل التمرين.</div></div></div>
+  <div class="tip-card"><div class="tip-icon">💧</div><div><div class="tip-title">3 لتر ماء يومياً</div><div class="tip-body">تحت هذا = أداء أضعف وتعافي أبطأ.</div></div></div>
+  <div class="tip-card"><div class="tip-icon">📸</div><div><div class="tip-title">صور كل أسبوعين</div><div class="tip-body">التغيير تدريجي، الصور تخليك تشوف الفرق الحقيقي.</div></div></div>
+
+  <div class="section-label">التغذية اليومية</div>
+  <div class="tip-card"><div class="tip-icon">🌅</div><div><div class="tip-title">الفطور</div><div class="tip-body">3 بيضات + خبز أسمر + جبن + موزة أو تمر</div></div></div>
+  <div class="tip-card"><div class="tip-icon">⚡</div><div><div class="tip-title">قبل التمرين</div><div class="tip-body">موزة + تمر أو ملعقة عسل</div></div></div>
+  <div class="tip-card"><div class="tip-icon">🍗</div><div><div class="tip-title">الغداء</div><div class="tip-body">صدر دجاج + أرز بني + خضار مطبوخ أو سلطة</div></div></div>
+  <div class="tip-card"><div class="tip-icon">🌙</div><div><div class="tip-title">العشاء</div><div class="tip-body">بيض أو تونة + أرز أو خبز + لبن</div></div></div>
+  <div class="tip-card"><div class="tip-icon">💤</div><div><div class="tip-title">قبل النوم</div><div class="tip-body">كوب حليب أو لبن — بروتين بطيء أثناء النوم</div></div></div>
+</div>
+
+<!-- ══ WORKOUT SESSION OVERLAY ══ -->
+<div id="sessionOverlay" class="session-overlay">
+  <div class="session-header">
+    <div class="session-title" id="sessionTitle">PUSH DAY</div>
+    <button class="close-btn" onclick="closeSession()">✕</button>
+  </div>
+
+  <!-- Timer -->
+  <div class="timer-ring">
+    <div class="timer-circle">
+      <svg class="timer-svg" width="130" height="130" viewBox="0 0 130 130">
+        <circle class="timer-track" cx="65" cy="65" r="57"/>
+        <circle class="timer-fill" id="timerCircle" cx="65" cy="65" r="57"
+          stroke-dasharray="358" stroke-dashoffset="0"/>
+      </svg>
+      <div class="timer-text">
+        <div class="timer-num" id="timerNum">0:60</div>
+        <div class="timer-label">راحة</div>
+      </div>
+    </div>
+  </div>
+  <div class="timer-controls">
+    <button class="t-btn" onclick="resetTimer()">↺ إعادة</button>
+    <button class="t-btn primary" id="timerToggle" onclick="toggleTimer()">▶ ابدأ</button>
+    <button class="t-btn" onclick="skipTimer()">⏭ تخطى</button>
+  </div>
+
+  <div id="sessionExercises"></div>
+  <button class="finish-session-btn" onclick="finishSession()">✅ إنهاء التمرين</button>
+</div>
+
+<!-- ── BOTTOM NAV ── -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="gotoPage('home',this)">
+    <span class="icon">🏠</span>الرئيسية
+  </button>
+  <button class="nav-btn" onclick="gotoPage('plan',this)">
+    <span class="icon">📋</span>الخطة
+  </button>
+  <button class="nav-btn" onclick="gotoPage('tracker',this)">
+    <span class="icon">📅</span>التراكر
+  </button>
+  <button class="nav-btn" onclick="gotoPage('tips',this)">
+    <span class="icon">⚡</span>نصائح
+  </button>
+</nav>
+
+<script>
+// ══ DATA ══
+const DAYS_AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const DAYS_SHORT = ['أحد','اثنين','ثلاث','أربع','خميس','جمعة','سبت'];
+
+const SCHEDULE = [
+  { type: 'Push Day 💪', exercises: [
+    { name: 'Push-ups', sets: 4, reps: '10–15', note: 'حافظ على ظهر مستقيم، خذها ببطء' },
+    { name: 'Wide Push-ups', sets: 3, reps: '10', note: 'يفتح الصدر أكثر' },
+    { name: 'Pike Push-ups', sets: 3, reps: '8', note: 'كتف أمامي — ابدأ خفيف' },
+    { name: 'Diamond Push-ups', sets: 3, reps: '8', note: 'ترايسبس' },
+  ]},
+  { type: 'Pull Day 🦅', exercises: [
+    { name: 'Pull-ups / Negative Pull-ups', sets: 4, reps: 'Max', note: 'لو ما تقدر، اعمل Negative' },
+    { name: 'Inverted Rows', sets: 4, reps: '10', note: 'تحت طاولة أو بار منخفض' },
+    { name: 'Chin-ups', sets: 3, reps: 'Max', note: 'راحتين للداخل — بايسبس أكثر' },
+    { name: 'Face Pulls (مطاط)', sets: 3, reps: '15', note: '⚠️ مهم لصحة كتفك' },
+  ]},
+  { type: 'يوم راحة 😴', rest: true },
+  { type: 'Core + Legs 🦵', exercises: [
+    { name: 'Plank', sets: 3, reps: '30–45 ث', note: 'ظهر مستقيم، لا تخلي الحوض ينزل' },
+    { name: 'Leg Raises', sets: 3, reps: '12', note: 'كور سفلي' },
+    { name: 'Squats', sets: 4, reps: '15', note: 'ركبة تتجه مع الصابع' },
+    { name: 'Bulgarian Split Squat', sets: 3, reps: '10 كل رجل', note: 'تعادل وثبات' },
+    { name: 'Glute Bridges', sets: 3, reps: '15', note: 'اعصر الإليات في الأعلى' },
+    { name: 'Calf + Toe Raises', sets: 4, reps: '20', note: 'بطيء وواعي' },
+  ]},
+  { type: 'Push Day 💪', exercises: [
+    { name: 'Push-ups', sets: 4, reps: '12–18', note: 'أثقل من الأحد' },
+    { name: 'Wide Push-ups', sets: 3, reps: '12', note: '' },
+    { name: 'Pike Push-ups', sets: 3, reps: '10', note: '' },
+    { name: 'Diamond Push-ups', sets: 3, reps: '10', note: '' },
+  ]},
+  { type: 'Pull Day 🦅', exercises: [
+    { name: 'Pull-ups', sets: 4, reps: 'Max', note: '' },
+    { name: 'Inverted Rows', sets: 4, reps: '12', note: '' },
+    { name: 'Chin-ups', sets: 3, reps: 'Max', note: '' },
+    { name: 'Face Pulls', sets: 3, reps: '15', note: '' },
+  ]},
+  { type: 'راحة كاملة 🛋️', rest: true },
+];
+
+// ══ STATE ══
+let data = JSON.parse(localStorage.getItem('sohaib_app') || '{}');
+// data.log = { 'YYYY-MM-DD': true }
+
+function save() { localStorage.setItem('sohaib_app', JSON.stringify(data)); }
+
+function todayKey() { return new Date().toISOString().split('T')[0]; }
+
+function getWeekStart(offset = 0) {
+  const now = new Date();
+  const day = now.getDay();
+  const s = new Date(now);
+  s.setDate(now.getDate() - day + offset * 7);
+  return s;
+}
+
+function dateKey(d) { return d.toISOString().split('T')[0]; }
+
+function calcStreak() {
+  let s = 0;
+  const now = new Date();
+  for (let i = 0; i < 90; i++) {
+    const d = new Date(now); d.setDate(now.getDate() - i);
+    if (data.log && data.log[dateKey(d)]) s++;
+    else if (i > 0) break;
+  }
+  return s;
+}
+
+function calcWeekCount(offset = 0) {
+  let c = 0;
+  const start = getWeekStart(-offset);
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    if (data.log && data.log[dateKey(d)]) c++;
+  }
+  return c;
+}
+
+function calcTotal() { return Object.values(data.log || {}).filter(Boolean).length; }
+
+// ══ HOME ══
+function initHome() {
+  const now = new Date();
+  document.getElementById('todayDate').textContent = now.toLocaleDateString('ar-SA', { weekday:'long', day:'numeric', month:'long' });
+
+  const dayIdx = now.getDay();
+  const sched = SCHEDULE[dayIdx];
+  document.getElementById('todayType').textContent = sched.type;
+
+  if (sched.rest) {
+    document.getElementById('todayExercises').textContent = 'استرح اليوم ✓';
+    document.getElementById('startBtn').textContent = '😴 يوم راحة';
+    document.getElementById('startBtn').classList.add('rest');
+    document.getElementById('startBtn').onclick = null;
+  } else {
+    document.getElementById('todayExercises').textContent = sched.exercises.map(e => e.name).join(' · ');
+    document.getElementById('startBtn').textContent = 'ابدأ التمرين ⚡';
+    document.getElementById('startBtn').classList.remove('rest');
+    document.getElementById('startBtn').onclick = startWorkout;
+  }
+
+  document.getElementById('statStreak').textContent = calcStreak();
+  document.getElementById('statWeek').textContent = calcWeekCount();
+  document.getElementById('statTotal').textContent = calcTotal();
+}
+
+// ══ PLAN ══
+function initPlan() {
+  const list = document.getElementById('weekPlanList');
+  list.innerHTML = '';
+  SCHEDULE.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'day-plan-card';
+    div.innerHTML = `
+      <div class="day-num">${i + 1}</div>
+      <div class="day-plan-info">
+        <div class="day-plan-name">${DAYS_AR[i]} — ${s.type}</div>
+        <div class="day-plan-exs">${s.rest ? 'راحة' : s.exercises.map(e => e.name).join(' · ')}</div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// ══ TRACKER ══
+function initTracker() {
+  document.getElementById('streakBig').textContent = calcStreak();
+
+  const grid = document.getElementById('weekDaysGrid');
+  grid.innerHTML = '';
+  const now = new Date();
+  const today = now.getDay();
+  const weekStart = getWeekStart(0);
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(weekStart); d.setDate(weekStart.getDate() + i);
+    const key = dateKey(d);
+    const done = data.log && data.log[key];
+    const isToday = i === today;
+    const cell = document.createElement('div');
+    cell.className = 'w-day' + (done ? ' done' : '') + (isToday ? ' today' : '');
+    cell.innerHTML = `<span class="w-icon">${done ? '✅' : '○'}</span><span>${DAYS_SHORT[i]}</span>`;
+    cell.onclick = () => {
+      if (!data.log) data.log = {};
+      data.log[key] = !data.log[key];
+      save(); initTracker(); initHome();
+    };
+    grid.appendChild(cell);
+  }
+
+  const hist = document.getElementById('historyList');
+  hist.innerHTML = '';
+  for (let w = 0; w < 4; w++) {
+    const count = calcWeekCount(w);
+    const pct = Math.round((count / 5) * 100);
+    const label = w === 0 ? 'هذا الأسبوع' : w === 1 ? 'الأسبوع الماضي' : `قبل ${w} أسابيع`;
+    const div = document.createElement('div');
+    div.className = 'history-card';
+    div.innerHTML = `
+      <div class="history-week-label">${label}</div>
+      <div class="history-bar"><div class="history-fill" style="width:${pct}%"></div></div>
+      <div class="history-count">${count} / 5 أيام تمرين</div>
+    `;
+    hist.appendChild(div);
+  }
+}
+
+function resetAll() {
+  if (confirm('تريد تصفير كل البيانات؟')) {
+    data = {};
+    save(); initHome(); initTracker();
+  }
+}
+
+// ══ SESSION / WORKOUT ══
+let timerVal = 60, timerMax = 60, timerRunning = false, timerInterval = null;
+
+function startWorkout() {
+  const dayIdx = new Date().getDay();
+  const sched = SCHEDULE[dayIdx];
+  if (sched.rest) return;
+
+  document.getElementById('sessionTitle').textContent = sched.type;
+  const container = document.getElementById('sessionExercises');
+  container.innerHTML = '';
+
+  sched.exercises.forEach((ex, ei) => {
+    const card = document.createElement('div');
+    card.className = 'ex-card';
+    card.id = `ex-${ei}`;
+
+    let dotsHTML = '';
+    for (let s = 0; s < ex.sets; s++) {
+      dotsHTML += `<div class="set-dot" id="dot-${ei}-${s}" onclick="toggleSet(${ei},${s})">S${s+1}</div>`;
+    }
+
+    card.innerHTML = `
+      <div class="ex-card-top">
+        <div class="ex-card-name">${ex.name}</div>
+        <div class="ex-card-target">${ex.sets}×${ex.reps}</div>
+      </div>
+      ${ex.note ? `<div class="ex-card-note">💡 ${ex.note}</div>` : ''}
+      <div class="sets-row">${dotsHTML}</div>
+    `;
+    container.appendChild(card);
+  });
+
+  resetTimer();
+  document.getElementById('sessionOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeSession() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  document.getElementById('timerToggle').textContent = '▶ ابدأ';
+  document.getElementById('sessionOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function finishSession() {
+  if (!data.log) data.log = {};
+  data.log[todayKey()] = true;
+  save();
+  closeSession();
+  initHome();
+  initTracker();
+  alert('🎉 أحسنت! تمرين اليوم انتهى.');
+}
+
+function toggleSet(ei, si) {
+  const dot = document.getElementById(`dot-${ei}-${si}`);
+  dot.classList.toggle('done');
+
+  // check if all sets done
+  const card = document.getElementById(`ex-${ei}`);
+  const dots = card.querySelectorAll('.set-dot');
+  const allDone = Array.from(dots).every(d => d.classList.contains('done'));
+  if (allDone) {
+    card.classList.add('done');
+    startTimer(); // auto start rest timer
+  }
+}
+
+// ── TIMER ──
+function toggleTimer() {
+  timerRunning ? pauseTimer() : startTimer();
+}
+
+function startTimer() {
+  if (timerRunning) return;
+  timerRunning = true;
+  document.getElementById('timerToggle').textContent = '⏸ إيقاف';
+  timerInterval = setInterval(() => {
+    timerVal--;
+    updateTimerUI();
+    if (timerVal <= 0) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      document.getElementById('timerToggle').textContent = '▶ ابدأ';
+      document.getElementById('timerNum').textContent = '✅';
+    }
+  }, 1000);
+}
+
+function pauseTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  document.getElementById('timerToggle').textContent = '▶ ابدأ';
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerVal = 60;
+  document.getElementById('timerToggle').textContent = '▶ ابدأ';
+  updateTimerUI();
+}
+
+function skipTimer() { timerVal = 0; updateTimerUI(); pauseTimer(); }
+
+function updateTimerUI() {
+  const mins = Math.floor(timerVal / 60);
+  const secs = timerVal % 60;
+  document.getElementById('timerNum').textContent = `${mins}:${secs.toString().padStart(2,'0')}`;
+  const circ = 358;
+  const offset = circ - (timerVal / timerMax) * circ;
+  document.getElementById('timerCircle').style.strokeDashoffset = offset;
+}
+
+// ══ NAVIGATION ══
+function gotoPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+
+  if (id === 'home') initHome();
+  if (id === 'plan') initPlan();
+  if (id === 'tracker') initTracker();
+}
+
+// ══ INIT ══
+initHome();
+initPlan();
+initTracker();
+</script>
+<script>
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("/sw.js").then(r=>console.log("SW registered")).catch(e=>console.log("SW error",e));
+  });
+}
+</script>
+</body>
+</html>
